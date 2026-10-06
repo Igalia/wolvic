@@ -693,7 +693,7 @@
     <!-- This string is displayed when selecting a video playback mode. -->
     <string name="video_mode_360">360</string>
     <!-- This string is displayed when selecting a video playback mode. -->
-    <string name="video_mode_360_stereo">360 stereo</string>
+    <string name="video_mode_360_stereo">Stereo 360 från topp till botten</string>
     <!-- This string is displayed when selecting a video playback mode. -->
     <string name="video_mode_180">180</string>
     <!-- This string is displayed when selecting a video playback mode. -->
@@ -1597,7 +1597,7 @@ the Select` button. When clicked it closes all the previously selected tabs -->
     <string name="privacy_dialog_message">Din integritet är viktig för oss. För att kunna köra webbläsaren, vänligen acceptera våra användarvillkor och sekretesspolicy. Tack för att du använder Wolvic!</string>
     <string name="privacy_policy_title">Allmän integritetspolicy</string>
     <string name="voice_service_vosk">Vosk (Offline)</string>
-    <string name="voice_service_huawei_asr">Huawei automatisk taligenkänning</string>
+    <string name="voice_service_huawei_asr">Huawei</string>
     <string name="language_options_voice_search_service_title">Röstsökningstjänst</string>
     <string name="terms_service_subtitle_2">Wolvic webbaserade informationstjänster</string>
     <string name="external_open_uri_error_bad_uri_body">Ogiltig uri %1$s</string>
@@ -1855,4 +1855,29 @@ the Select` button. When clicked it closes all the previously selected tabs -->
     <string name="search_engine_error_name_too_long">Namnet måste vara högst 50 tecken långt eller mindre</string>
     <string name="close_button">Stäng</string>
     <string name="delete_button">Radera</string>
+    <string name="custom_search_engines_list_content_description">Lista över anpassade sökmotorer</string>
+    <string name="custom_search_engine_item_delete_content_description">Ta bort anpassad sökmotor</string>
+    <string name="language_item_add_content_description">Lägg till i föredragna språk</string>
+    <string name="language_item_added_content_description">Tillagt i föredragna språk</string>
+    <string name="language_item_remove_content_description">Ta bort från föredragna språk</string>
+    <string name="language_item_move_up_content_description">Flytta språk upp</string>
+    <string name="language_item_move_down_content_description">Flytta språk ned</string>
+    <string name="voice_download_model">Laddar ner röstmodell…</string>
+    <string name="voice_download_progress">Laddar ner %1$s modell</string>
+    <string name="voice_download_failed">Nedladdning misslyckades: %1$s</string>
+    <string name="video_mode_360_stereo_leftright">Stereo 360 vänster till höger</string>
+    <string name="bookmarks_list_content_description">Lista över bokmärken</string>
+    <string name="history_list_content_description">Lista över besökta webbplatser</string>
+    <string name="downloads_list_content_description">Lista över nedladdade filer</string>
+    <string name="addons_list_content_description">Lista över tillägg</string>
+    <string name="addons_permissions_list_content_description">Lista över tilläggsbehörigheter</string>
+    <string name="notifications_list_content_description">Lista över aviseringar</string>
+    <string name="privacy_options_saved_logins_list_content_description">Lista över sparade inloggningsuppgifter</string>
+    <string name="language_options_preferred_languages_content_description">Lista över föredragna språk</string>
+    <string name="language_options_available_languages_content_description">Lista över tillgängliga språk</string>
+    <string name="insecure_connection_content_description">Anslutningen är inte säker</string>
+    <string name="tabs_close_others">Stäng andra flikar</string>
+    <string name="autofill_dialog_use_login_list_content_description">Lista över sparade inloggningsuppgifter att välja mellan</string>
+    <string name="new_tab_top_sites_list_content_description">Lista över de mest besökta webbplatserna</string>
+    <string name="new_tab_experiences_list_content_description">Lista över utvalda upplevelser</string>
 </resources>
