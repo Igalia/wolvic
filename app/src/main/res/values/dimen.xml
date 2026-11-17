@@ -311,6 +311,7 @@
     <dimen name="prompt_dialog_padding_top">20dp</dimen>
     <dimen name="prompt_dialog_padding_bottom">42dp</dimen>
     <dimen name="prompt_dialog_padding_sides">64dp</dimen>
+    <dimen name="edit_bookmark_dialog_height">420dp</dimen>
 
     <!-- Navigation Bar icons -->
     <dimen name="navigation_bar_icon_padding_small">2dp</dimen>

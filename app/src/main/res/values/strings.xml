@@ -1307,6 +1307,29 @@
          bookmarks are synced with the Mozilla account. -->
     <string name="bookmarks_sync">Sync</string>
 
+    <!-- This string is the title of the dialog used to edit a bookmark in the bookmarks panel. -->
+    <string name="bookmarks_edit_title">Edit bookmark</string>
+
+    <!-- This string labels the text field with the title of the bookmark in the edit bookmark dialog. -->
+    <string name="bookmarks_edit_title_label">Title</string>
+
+    <!-- This string labels the text field with the web address of the bookmark in the edit bookmark dialog. -->
+    <string name="bookmarks_edit_url_label">URL</string>
+
+    <!-- This string labels the drop-down list used to choose the folder that contains the bookmark
+         in the edit bookmark dialog. -->
+    <string name="bookmarks_edit_folder_label">Folder</string>
+
+    <!-- This string labels the button that saves the changes in the edit bookmark dialog. -->
+    <string name="bookmarks_dialog_save">Save</string>
+
+    <!-- This string labels the button that dismisses the edit bookmark dialog without making changes. -->
+    <string name="bookmarks_dialog_cancel">Cancel</string>
+
+    <!-- This string is displayed in the bookmarks context menu, shown when the more button is
+         pressed in a bookmark. It lets the user edit the title, address and folder of the bookmark. -->
+    <string name="bookmarks_context_menu_edit">Edit</string>
+
     <!-- This string is displayed as the title of the history list, which contains the user's visited websites. -->
     <string name="history_title">History</string>
 

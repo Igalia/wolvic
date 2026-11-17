@@ -26,6 +26,7 @@ import com.igalia.wolvic.VRBrowserActivity;
 import com.igalia.wolvic.VRBrowserApplication;
 import com.igalia.wolvic.browser.Accounts;
 import com.igalia.wolvic.browser.BookmarksStore;
+import com.igalia.wolvic.browser.FolderTarget;
 import com.igalia.wolvic.browser.SettingsStore;
 import com.igalia.wolvic.browser.engine.Session;
 import com.igalia.wolvic.browser.engine.SessionStore;
@@ -37,7 +38,9 @@ import com.igalia.wolvic.ui.callbacks.BookmarkItemCallback;
 import com.igalia.wolvic.ui.callbacks.BookmarksCallback;
 import com.igalia.wolvic.ui.callbacks.LibraryContextMenuCallback;
 import com.igalia.wolvic.ui.viewmodel.BookmarksViewModel;
+import com.igalia.wolvic.ui.widgets.UIWidget;
 import com.igalia.wolvic.ui.widgets.WindowWidget;
+import com.igalia.wolvic.ui.widgets.dialogs.EditBookmarkDialogWidget;
 import com.igalia.wolvic.ui.widgets.menus.library.BookmarksContextMenuWidget;
 import com.igalia.wolvic.ui.widgets.menus.library.LibraryContextMenuWidget;
 import com.igalia.wolvic.utils.SystemUtils;
@@ -73,6 +76,10 @@ public class BookmarksView extends LibraryView implements BookmarksStore.Bookmar
     private LinearLayoutManager mLayoutManager;
     private BookmarksViewModel mViewModel;
     private List<BookmarkNode> mCachedBookmarkItems;
+    // The edit bookmark dialog being shown, if any. Only one at a time.
+    private EditBookmarkDialogWidget mEditDialog;
+    // True while the folders for the edit bookmark dialog are being loaded.
+    private volatile boolean mLoadingFolderTargets;
 
     public BookmarksView(Context aContext, @NonNull LibraryPanel delegate) {
         super(aContext, delegate);
@@ -284,7 +291,9 @@ public class BookmarksView extends LibraryView implements BookmarksStore.Bookmar
                     new BookmarksContextMenuWidget(getContext(),
                             new BookmarksContextMenuWidget.LibraryContextMenuItem(
                                     item.getUrl(),
-                                    item.getTitle()),
+                                    item.getTitle(),
+                                    item.getGuid(),
+                                    item.getParentGuid()),
                             mWidgetManager.canOpenNewWindow()),
                     mCallback,
                     isLastVisibleItem);
@@ -452,7 +461,64 @@ public class BookmarksView extends LibraryView implements BookmarksStore.Bookmar
             TelemetryService.Tabs.openedCounter(TelemetryService.Tabs.TabSource.BOOKMARKS);
             hideContextMenu();
         }
+
+        @Override
+        public void onEditClick(LibraryContextMenuWidget.LibraryContextMenuItem item) {
+            hideContextMenu();
+            if (item.getGuid() == null || item.getParentGuid() == null || isEditDialogBusy()) {
+                return;
+            }
+            mLoadingFolderTargets = true;
+            SessionStore.get().getBookmarkStore().getFolderTargets().thenAcceptAsync(targets -> {
+                mLoadingFolderTargets = false;
+                showEditDialog(item, targets);
+            }, mUIThreadExecutor).exceptionally(throwable -> {
+                mLoadingFolderTargets = false;
+                Log.e(LOGTAG, "Error getting the bookmark folders: " + throwable.getLocalizedMessage());
+                return null;
+            });
+        }
     };
+
+    private boolean isEditDialogBusy() {
+        return mLoadingFolderTargets || (mEditDialog != null && !mEditDialog.isReleased());
+    }
+
+    private void showEditDialog(LibraryContextMenuWidget.LibraryContextMenuItem item, List<FolderTarget> targets) {
+        String guid = item.getGuid();
+        String originalTitle = item.getTitle() != null ? item.getTitle().trim() : "";
+        String originalUrl = item.getUrl().trim();
+        String originalParent = item.getParentGuid();
+        EditBookmarkDialogWidget dialog = new EditBookmarkDialogWidget(getContext());
+        dialog.setup(item.getTitle() != null ? item.getTitle() : "", item.getUrl(), originalParent, targets,
+                new EditBookmarkDialogWidget.Delegate() {
+                    @Override
+                    public void onSaved(@NonNull String title, @NonNull String url, @NonNull String folderGuid) {
+                        mEditDialog = null;
+                        // Only the fields the user changed are sent to the store.
+                        String newTitle = title.equals(originalTitle) ? null : title;
+                        String newUrl = url.equals(originalUrl) ? null : url;
+                        String newParent = folderGuid.equals(originalParent) ? null : folderGuid;
+                        if (newTitle != null || newUrl != null || newParent != null) {
+                            SessionStore.get().getBookmarkStore().updateBookmark(guid, newTitle, newUrl, newParent)
+                                    .thenAccept(ok -> {
+                                        if (!ok) {
+                                            Log.e(LOGTAG, "The bookmark could not be updated");
+                                        }
+                                    });
+                        }
+                        dialog.releaseWidget();
+                    }
+
+                    @Override
+                    public void onCancelled() {
+                        mEditDialog = null;
+                        dialog.releaseWidget();
+                    }
+                });
+        mEditDialog = dialog;
+        dialog.show(UIWidget.REQUEST_FOCUS);
+    }
 
     // BookmarksStore.BookmarksViewListener
 

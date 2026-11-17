@@ -18,16 +18,24 @@ import java.util.Optional;
 public abstract class LibraryContextMenuWidget extends MenuWidget {
 
     // Additional actions that may appear in the menu, depending on different conditions.
-    protected enum Action {OPEN_WINDOW, IS_BOOKMARKED, CAN_COPY}
+    protected enum Action {OPEN_WINDOW, IS_BOOKMARKED, CAN_COPY, EDIT}
 
     public static class LibraryContextMenuItem {
 
         private String url;
         private String title;
+        private String guid;
+        private String parentGuid;
 
         public LibraryContextMenuItem(@NonNull String url, String title) {
+            this(url, title, null, null);
+        }
+
+        public LibraryContextMenuItem(@NonNull String url, String title, String guid, String parentGuid) {
             this.url = url;
             this.title = title;
+            this.guid = guid;
+            this.parentGuid = parentGuid;
         }
 
         public String getUrl() {
@@ -36,6 +44,14 @@ public abstract class LibraryContextMenuWidget extends MenuWidget {
 
         public String getTitle() {
             return title;
+        }
+
+        public String getGuid() {
+            return guid;
+        }
+
+        public String getParentGuid() {
+            return parentGuid;
         }
 
     }

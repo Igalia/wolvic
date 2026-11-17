@@ -116,6 +116,7 @@ public class BookmarkAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 return newBookmark.getGuid().equals(oldBookmark.getGuid())
                         && Objects.equals(newBookmark.getTitle(), oldBookmark.getTitle())
                         && Objects.equals(newBookmark.getUrl(), oldBookmark.getUrl())
+                        && Objects.equals(newBookmark.getParentGuid(), oldBookmark.getParentGuid())
                         && newBookmark.isExpanded() == oldBookmark.isExpanded();
             }
         });
