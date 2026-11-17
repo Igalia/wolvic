@@ -21,6 +21,7 @@ public class Bookmark {
     private @NonNull String mTitle;
     private @NonNull String mURL;
     private @NonNull String mGuid;
+    private @NonNull String mParentGuid;
     private Type mType;
     private boolean mHasChildren;
 
@@ -31,6 +32,7 @@ public class Bookmark {
         mTitle = node.getTitle() != null ? node.getTitle() : "";
         mURL = node.getUrl() != null ? node.getUrl() : "";
         mGuid = node.getGuid() != null ? node.getGuid() : "";
+        mParentGuid = node.getParentGuid() != null ? node.getParentGuid() : "";
         mHasChildren = node.getChildren() != null;
 
         switch (node.getType()) {
@@ -64,6 +66,10 @@ public class Bookmark {
 
     public String getGuid() {
         return mGuid;
+    }
+
+    public String getParentGuid() {
+        return mParentGuid;
     }
 
     public int getLevel() {
