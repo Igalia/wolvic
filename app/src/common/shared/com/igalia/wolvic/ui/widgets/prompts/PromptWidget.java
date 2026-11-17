@@ -90,7 +90,7 @@ public class PromptWidget extends UIDialog {
                 @Override
                 public void onGlobalLayout() {
                     mLayout.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                    mWidgetPlacement.height = (int)(mLayout.getHeight()/mWidgetPlacement.density);
+                    mWidgetPlacement.height = (int) Math.ceil(mLayout.getHeight() / mWidgetPlacement.density) + mBorderWidth * 2;
                     mWidgetManager.updateWidget(PromptWidget.this);
                 }
             });
