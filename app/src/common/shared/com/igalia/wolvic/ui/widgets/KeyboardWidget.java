@@ -486,8 +486,12 @@ public class KeyboardWidget extends UIWidget implements CustomKeyboardView.OnKey
         if (mFocusedView != null && mFocusedView instanceof TextView) {
             ((TextView)mFocusedView).removeTextChangedListener(this);
         }
+        final View previousView = mFocusedView;
         mFocusedView = aFocusedView;
         if (aFocusedView != null && aFocusedView.onCheckIsTextEditor()) {
+            if (previousView != null && previousView != aFocusedView) {
+                finishComposingInPreviousField();
+            }
             mInputConnection = aFocusedView.onCreateInputConnection(mEditorInfo);
             resetKeyboardLayout();
             if (mFocusedView != null && mFocusedView instanceof TextView) {
@@ -769,6 +773,23 @@ public class KeyboardWidget extends UIWidget implements CustomKeyboardView.OnKey
     private CustomKeyboard getSymbolsKeyboard() {
         CustomKeyboard custom = mCurrentKeyboard.getSymbolsKeyboard();
         return  custom != null ? custom : mDefaultKeyboardSymbols;
+    }
+
+    // The word being composed belongs to the field that is losing the focus, it must be committed
+    // there instead of replacing the text in the newly focused field.
+    private void finishComposingInPreviousField() {
+        final InputConnection currentConnection = mInputConnection;
+        if (mComposingText.isEmpty() || currentConnection == null)
+            return;
+
+        mComposingText = "";
+        mComposingDisplayText = "";
+        final Handler handler = currentConnection.getHandler();
+        if (handler != null) {
+            handler.post(currentConnection::finishComposingText);
+        } else {
+            postInputCommand(() -> postUICommand(currentConnection::finishComposingText));
+        }
     }
 
     private void cleanComposingText() {
