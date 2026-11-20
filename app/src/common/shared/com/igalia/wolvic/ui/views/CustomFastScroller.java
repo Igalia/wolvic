@@ -375,7 +375,7 @@ class CustomFastScroller extends RecyclerView.ItemDecoration implements Recycler
             return;
         }
 
-        if (mNeedVerticalScrollbar) {
+        if (mNeedVerticalScrollbar && verticalContentLength > 0) {
             mVerticalThumbHeight = Math.max(mDefaultWidth * 4, Math.min(verticalVisibleLength,
                     (verticalVisibleLength * verticalVisibleLength) / verticalContentLength));
             mVerticalThumbCenterY = (int)((verticalVisibleLength - mVerticalThumbHeight) * offsetY
