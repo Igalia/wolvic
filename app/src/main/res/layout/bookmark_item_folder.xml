@@ -10,16 +10,18 @@
             type="com.igalia.wolvic.ui.adapters.Bookmark" />
 
         <variable
+            name="isHovered"
+            type="boolean" />
+
+        <variable
             name="callback"
             type="com.igalia.wolvic.ui.callbacks.BookmarkItemFolderCallback" />
     </data>
 
-    <LinearLayout
+    <RelativeLayout
         android:id="@+id/layout"
         android:layout_width="match_parent"
         android:layout_height="@dimen/library_item_row_height"
-        android:orientation="vertical"
-        android:gravity="center_vertical"
         app:startMargin="@{item.level*100}"
         android:layout_marginEnd="20dp"
         android:paddingStart="10dp"
@@ -32,6 +34,9 @@
             android:id="@+id/title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="@dimen/library_item_row_height"
             android:gravity="center"
             android:ellipsize="end"
             android:scrollHorizontally="true"
@@ -45,5 +50,18 @@
             android:drawableEnd="@{item.isExpanded ? @drawable/ic_baseline_arrow_drop_down_24px : @drawable/ic_baseline_arrow_drop_up_24px}"
             android:drawableTint="@color/fog"
             android:drawablePadding="10dp"/>
-    </LinearLayout>
+
+        <ImageView
+            android:id="@+id/trash"
+            android:layout_width="@dimen/library_item_row_height"
+            android:layout_height="@dimen/library_item_row_height"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:padding="@dimen/library_icon_padding_max"
+            android:soundEffectsEnabled="false"
+            android:src="@drawable/ic_icon_trash"
+            android:tint="@color/library_panel_icon_color"
+            app:srcCompat="@drawable/ic_icon_trash"
+            app:visibleInvisible="@{isHovered}" />
+    </RelativeLayout>
 </layout>

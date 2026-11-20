@@ -1307,6 +1307,25 @@
          bookmarks are synced with the Mozilla account. -->
     <string name="bookmarks_sync">Sync</string>
 
+    <!-- This string is the title of the dialog used to create a new bookmark folder in the
+         bookmarks panel. -->
+    <string name="bookmarks_new_folder_title">New Folder</string>
+
+    <!-- This string is the description shown in the dialog used to create a new bookmark folder,
+         above the field where the name of the folder is entered. -->
+    <string name="bookmarks_new_folder_message">Enter the name of the new bookmarks folder</string>
+
+    <!-- Tooltip of the button in the bookmarks panel that creates a new folder. -->
+    <string name="bookmarks_new_folder_tooltip">New folder</string>
+
+    <!-- This string is the title of the dialog that asks for confirmation before deleting a
+         bookmark folder. -->
+    <string name="bookmarks_delete_folder_title">Delete Folder</string>
+
+    <!-- This string is the text of the dialog that asks for confirmation before deleting a
+         bookmark folder. %1$s is the name of the folder. -->
+    <string name="bookmarks_delete_folder_body">Are you sure you want to delete the folder \"%1$s\"? All the bookmarks and folders inside it will be deleted too.</string>
+
     <!-- This string is the title of the dialog used to edit a bookmark in the bookmarks panel. -->
     <string name="bookmarks_edit_title">Edit bookmark</string>
 

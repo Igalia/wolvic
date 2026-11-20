@@ -63,6 +63,11 @@ class BookmarksStore constructor(val context: Context) {
         )
 
         @JvmStatic
+        fun isRoot(guid: String): Boolean {
+            return coreRoots.contains(guid)
+        }
+
+        @JvmStatic
         fun allowDeletion(guid: String): Boolean {
             return coreRoots.contains(guid)
         }
@@ -195,6 +200,21 @@ class BookmarksStore constructor(val context: Context) {
     fun deleteBookmarkById(aId: String) = GlobalScope.future {
         storage.deleteNode(aId)
         notifyListeners()
+    }
+
+    @OptIn(ExperimentalUnsignedTypes::class)
+    fun addFolder(title: String): CompletableFuture<String?> = GlobalScope.future {
+        val name = title.trim()
+        var guid: String? = null
+        if (name.isNotEmpty()) {
+            try {
+                guid = storage.addFolder(BookmarkRoot.Mobile.id, name, 0u).getOrThrow()
+            } catch (e: Exception) {
+                Log.e(LOGTAG, "Failed to add folder: " + e.message)
+            }
+        }
+        notifyListeners()
+        guid
     }
 
     /**

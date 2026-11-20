@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.igalia.wolvic.R;
+import com.igalia.wolvic.browser.BookmarksStore;
 import com.igalia.wolvic.browser.engine.SessionStore;
 import com.igalia.wolvic.databinding.BookmarkItemBinding;
 import com.igalia.wolvic.databinding.BookmarkItemFolderBinding;
@@ -88,6 +89,14 @@ public class BookmarkAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             List<String> openFoldersGuid = Bookmark.getOpenFoldersGuid(mDisplayList);
             newDisplayList = Bookmark.getDisplayListTree(mBookmarksList, openFoldersGuid);
             notifyDiff(newDisplayList);
+        }
+    }
+
+    public void expandFolder(@NonNull String guid) {
+        List<String> openFoldersGuid = Bookmark.getOpenFoldersGuid(mDisplayList);
+        if (!openFoldersGuid.contains(guid)) {
+            openFoldersGuid.add(guid);
+            notifyDiff(Bookmark.getDisplayListTree(mBookmarksList, openFoldersGuid));
         }
     }
 
@@ -291,12 +300,16 @@ public class BookmarkAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
         } else if (holder instanceof BookmarkFolderViewHolder) {
             BookmarkFolderViewHolder bookmarkHolder = (BookmarkFolderViewHolder) holder;
-            bookmarkHolder.binding.setItem(item);
-            bookmarkHolder.binding.executePendingBindings();
-            bookmarkHolder.binding.layout.setOnHoverListener((view, motionEvent) -> {
+            BookmarkItemFolderBinding binding = bookmarkHolder.binding;
+            binding.setItem(item);
+            binding.setIsHovered(false);
+            binding.executePendingBindings();
+            boolean canDelete = !BookmarksStore.isRoot(item.getGuid());
+            binding.layout.setOnHoverListener((view, motionEvent) -> {
                 int ev = motionEvent.getActionMasked();
                 switch (ev) {
                     case MotionEvent.ACTION_HOVER_ENTER:
+                        binding.setIsHovered(canDelete);
                         view.getBackground().setState(new int[]{android.R.attr.state_hovered});
                         view.postInvalidate();
                         return false;
@@ -304,10 +317,48 @@ public class BookmarkAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     case MotionEvent.ACTION_CANCEL:
                     case MotionEvent.ACTION_HOVER_EXIT:
                         view.getBackground().setState(new int[]{android.R.attr.state_active});
+                        binding.setIsHovered(false);
                         view.postInvalidate();
                         return false;
                 }
 
+                return false;
+            });
+            binding.layout.setOnTouchListener((view, motionEvent) -> {
+                int ev = motionEvent.getActionMasked();
+                switch (ev) {
+                    case MotionEvent.ACTION_DOWN:
+                        binding.trash.setImageState(new int[]{android.R.attr.state_active},false);
+                        binding.setIsHovered(canDelete);
+                        return false;
+
+                    case MotionEvent.ACTION_CANCEL:
+                        binding.setIsHovered(false);
+                        return false;
+                }
+                return false;
+            });
+            binding.trash.setOnHoverListener(mIconHoverListener);
+            binding.trash.setOnTouchListener((view, motionEvent) -> {
+                binding.setIsHovered(true);
+                int ev = motionEvent.getActionMasked();
+                switch (ev) {
+                    case MotionEvent.ACTION_UP:
+                        if (mBookmarkItemCallback != null) {
+                            mBookmarkItemCallback.onDelete(view, binding.getItem());
+                        }
+                        binding.trash.setImageState(new int[]{android.R.attr.state_active},true);
+                        return true;
+
+                    case MotionEvent.ACTION_DOWN:
+                        binding.trash.setImageState(new int[]{android.R.attr.state_pressed},true);
+                        return true;
+
+                    case MotionEvent.ACTION_CANCEL:
+                        binding.setIsHovered(false);
+                        binding.trash.setImageState(new int[]{android.R.attr.state_active},true);
+                        return false;
+                }
                 return false;
             });
 
