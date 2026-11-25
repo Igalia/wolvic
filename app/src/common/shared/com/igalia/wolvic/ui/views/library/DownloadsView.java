@@ -162,7 +162,8 @@ public class DownloadsView extends LibraryView implements DownloadsManager.Downl
         public void onClick(@NonNull View view, @NonNull Download item) {
             mBinding.downloadsList.requestFocusFromTouch();
 
-            if (UrlUtils.EXTENSION_MIME_TYPE.equals(item.getMediaType())) {
+            if (UrlUtils.EXTENSION_MIME_TYPE.equals(item.getMediaType())
+                    && SessionStore.get().getWebExtensionRuntime().areExtensionsSupported()) {
                 if (SettingsStore.getInstance(getContext()).isLocalAddonAllowed()) {
                     // Meta Horizon OS does not require any special permission. See
                     // https://developers.meta.com/horizon/resources/permissions-review-required/
@@ -182,7 +183,15 @@ public class DownloadsView extends LibraryView implements DownloadsManager.Downl
                                                 SessionStore.get().getWebExtensionRuntime(),
                                                 UUID.randomUUID().toString(),
                                                 item.getOutputFileUriAsString(),
-                                                ((VRBrowserActivity) getContext()).getServicesProvider().getAddons()
+                                                ((VRBrowserActivity) getContext()).getServicesProvider().getAddons(),
+                                                () -> mWidgetManager.getFocusedWindow().showAlert(
+                                                        getContext().getString(R.string.download_addon_install_success),
+                                                        getContext().getString(R.string.download_addon_install_success_body, item.getFilename()),
+                                                        null),
+                                                () -> mWidgetManager.getFocusedWindow().showAlert(
+                                                        getContext().getString(R.string.download_addon_install_failed),
+                                                        getContext().getString(R.string.download_addon_install_failed_body, item.getFilename()),
+                                                        null)
                                         );
                                     }
                                 }
