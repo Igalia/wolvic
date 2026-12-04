@@ -7,6 +7,7 @@ package com.igalia.wolvic;
 
 import static com.igalia.wolvic.ui.widgets.UIWidget.REMOVE_WIDGET;
 
+import android.app.Application;
 import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentCallbacks2;
@@ -32,6 +33,7 @@ import android.os.Process;
 import android.os.SystemClock;
 import android.util.Log;
 import android.util.Pair;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.Surface;
 import android.view.View;
@@ -114,6 +116,7 @@ import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 import kotlinx.coroutines.CoroutineScope;
 
@@ -296,8 +299,11 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
         SettingsStore.getInstance(getBaseContext()).setPid(Process.myPid());
         ((VRBrowserApplication)getApplication()).onActivityCreate(this);
 
-        if (!DeviceType.isHVRBuild() && SettingsStore.getInstance(getBaseContext()).isTelemetryEnabled()) {
-            TelemetryService.setService(new OpenTelemetry(getApplication()));
+        // Telemetry is opt-in: the service is only instantiated once the user has enabled it,
+        // either now (previous opt-in) or later from the privacy settings.
+        if (!DeviceType.isHVRBuild()) {
+            final Application app = getApplication();
+            TelemetryService.setTelemetryFactory(() -> new OpenTelemetry(app));
         }
 
         if (DeviceType.isOculusBuild()) {
@@ -565,17 +571,61 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
         return true;
     }
 
+    // Telemetry opt-in chosen in the Privacy Policy notice, applied once the policy is accepted.
+    private boolean mTelemetryOptInPending = false;
+
     // Returns true if the dialog was shown, false otherwise.
     private boolean showPrivacyDialogIfNeeded() {
         if (SettingsStore.getInstance(this).isPrivacyPolicyAccepted()) {
             return false;
         }
 
+        if (SettingsStore.getInstance(this).isPrivacyPolicyUpdated()) {
+            showPrivacyPolicyUpdatedDialog(this::showPrivacyPolicyDialog);
+        } else {
+            showPrivacyPolicyDialog();
+        }
+        return true;
+    }
+
+    // Tells the users that accepted an older Privacy Policy why they are asked again.
+    private void showPrivacyPolicyUpdatedDialog(Runnable onContinue) {
+        PromptDialogWidget dialog = new PromptDialogWidget(this);
+        dialog.setTitle(R.string.privacy_policy_updated_title);
+        dialog.setBody(getString(R.string.privacy_policy_updated_message, getString(R.string.app_name)));
+        dialog.setBodyGravity(Gravity.START);
+        dialog.setButtons(new int[] {R.string.ok_button});
+        dialog.setCheckboxVisible(true);
+        dialog.setCheckboxText(getString(R.string.security_options_telemetry_send_data, getString(R.string.app_name)));
+        dialog.setChecked(SettingsStore.getInstance(this).isTelemetryEnabled());
+        dialog.setIconVisible(false);
+        // The choice is read when the dialog goes away, whether through the button or by clicking outside.
+        final Consumer<Boolean> onDone = isChecked -> {
+            // Opting out applies right away, opting in waits until the Privacy Policy is accepted.
+            if (!isChecked) {
+                SettingsStore.getInstance(this).setTelemetryEnabled(false);
+            }
+            mTelemetryOptInPending = isChecked;
+            onContinue.run();
+        };
+        dialog.setButtonsDelegate((index, isChecked) -> {
+            dialog.hide(UIWidget.REMOVE_WIDGET);
+            dialog.releaseWidget();
+            onDone.accept(isChecked);
+        });
+        dialog.setDelegate(() -> onDone.accept(dialog.isChecked()));
+        dialog.show(UIWidget.REQUEST_FOCUS);
+    }
+
+    private void showPrivacyPolicyDialog() {
         LegalDocumentDialogWidget privacyPolicyDialog
                 = new LegalDocumentDialogWidget(this, LegalDocumentDialogWidget.LegalDocument.PRIVACY_POLICY);
         privacyPolicyDialog.setDelegate(response -> {
             if (response) {
                 SettingsStore.getInstance(this).setPrivacyPolicyAccepted(true);
+                if (mTelemetryOptInPending) {
+                    SettingsStore.getInstance(this).setTelemetryEnabled(true);
+                }
                 showWhatsNewDialogIfNeeded();
             } else {
                 // TODO ask for confirmation ("are you really sure that you want to close Wolvic?")
@@ -585,7 +635,6 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
         });
         privacyPolicyDialog.attachToWindow(mWindows.getFocusedWindow());
         privacyPolicyDialog.show(UIWidget.REQUEST_FOCUS);
-        return true;
     }
 
     private void showWhatsNewDialogIfNeeded() {
