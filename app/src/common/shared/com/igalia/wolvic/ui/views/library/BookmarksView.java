@@ -10,6 +10,7 @@ import static com.igalia.wolvic.ui.widgets.settings.SettingsView.SettingViewType
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Build;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -37,9 +38,14 @@ import com.igalia.wolvic.ui.callbacks.BookmarkItemCallback;
 import com.igalia.wolvic.ui.callbacks.BookmarksCallback;
 import com.igalia.wolvic.ui.callbacks.LibraryContextMenuCallback;
 import com.igalia.wolvic.ui.viewmodel.BookmarksViewModel;
+import com.igalia.wolvic.ui.widgets.UIWidget;
+import com.igalia.wolvic.ui.widgets.WidgetPlacement;
 import com.igalia.wolvic.ui.widgets.WindowWidget;
+import com.igalia.wolvic.ui.widgets.dialogs.PromptDialogWidget;
+import com.igalia.wolvic.ui.widgets.dialogs.UIDialog;
 import com.igalia.wolvic.ui.widgets.menus.library.BookmarksContextMenuWidget;
 import com.igalia.wolvic.ui.widgets.menus.library.LibraryContextMenuWidget;
+import com.igalia.wolvic.ui.widgets.prompts.TextPromptWidget;
 import com.igalia.wolvic.utils.SystemUtils;
 
 import org.jetbrains.annotations.NotNull;
@@ -73,6 +79,8 @@ public class BookmarksView extends LibraryView implements BookmarksStore.Bookmar
     private LinearLayoutManager mLayoutManager;
     private BookmarksViewModel mViewModel;
     private List<BookmarkNode> mCachedBookmarkItems;
+    private UIDialog mActiveDialog;
+    private boolean mScrollToNewFolderOnNextRefresh;
 
     public BookmarksView(Context aContext, @NonNull LibraryPanel delegate) {
         super(aContext, delegate);
@@ -153,6 +161,11 @@ public class BookmarksView extends LibraryView implements BookmarksStore.Bookmar
         return true;
     }
 
+    public void onNewFolder(@NonNull View view) {
+        view.requestFocusFromTouch();
+        showNewFolderDialog();
+    }
+
     @Override
     public void updateSearchFilter(String searchFilter) {
         setSearchFilter(searchFilter);
@@ -198,7 +211,25 @@ public class BookmarksView extends LibraryView implements BookmarksStore.Bookmar
         public void onDelete(@NonNull View view, @NonNull Bookmark item) {
             mBinding.bookmarksList.requestFocusFromTouch();
 
-            SessionStore.get().getBookmarkStore().deleteBookmarkById(item.getGuid());
+            if (item.getType() != Bookmark.Type.FOLDER) {
+                SessionStore.get().getBookmarkStore().deleteBookmarkById(item.getGuid());
+                return;
+            }
+
+            mWidgetManager.getFocusedWindow().showConfirmPrompt(
+                    R.drawable.ic_icon_trash,
+                    getContext().getString(R.string.bookmarks_delete_folder_title),
+                    getContext().getString(R.string.bookmarks_delete_folder_body,
+                            TextUtils.htmlEncode(item.getTitle() != null ? item.getTitle() : "")),
+                    new String[]{
+                            getContext().getString(R.string.cancel_button),
+                            getContext().getString(R.string.delete_button)
+                    },
+                    (index, isChecked) -> {
+                        if (index == PromptDialogWidget.POSITIVE) {
+                            SessionStore.get().getBookmarkStore().deleteBookmarkById(item.getGuid());
+                        }
+                    });
         }
 
         @Override
@@ -410,6 +441,13 @@ public class BookmarksView extends LibraryView implements BookmarksStore.Bookmar
         }
 
         mBinding.executePendingBindings();
+
+        if (mScrollToNewFolderOnNextRefresh && mBookmarkAdapter.itemCount() > 0) {
+            mScrollToNewFolderOnNextRefresh = false;
+            mBookmarkAdapter.expandFolder(BookmarkRoot.Mobile.getId());
+            int position = mBookmarkAdapter.getItemPosition(BookmarkRoot.Mobile.getId()) + 1;
+            mLayoutManager.scrollToPositionWithOffset(Math.min(position, mBookmarkAdapter.itemCount() - 1), 20);
+        }
     }
 
     @Override
@@ -453,6 +491,43 @@ public class BookmarksView extends LibraryView implements BookmarksStore.Bookmar
             hideContextMenu();
         }
     };
+
+    private void showNewFolderDialog() {
+        if (isDialogBusy()) {
+            return;
+        }
+        TextPromptWidget dialog = new TextPromptWidget(getContext());
+        dialog.getPlacement().parentHandle = mWidgetManager.getFocusedWindow().getHandle();
+        dialog.getPlacement().parentAnchorY = 0.0f;
+        dialog.getPlacement().translationY = WidgetPlacement.unitFromMeters(getContext(), R.dimen.js_prompt_y_distance);
+        dialog.getPlacement().width = WidgetPlacement.dpDimension(getContext(), R.dimen.bookmarks_new_folder_prompt_width);
+        dialog.setTitle(getContext().getString(R.string.bookmarks_new_folder_title));
+        dialog.setMessage(getContext().getString(R.string.bookmarks_new_folder_message));
+        // The layout is shared with the web content prompts, so the spacing is only set here.
+        View message = dialog.findViewById(R.id.textMessage);
+        message.setPadding(message.getPaddingLeft(),
+                getResources().getDimensionPixelSize(R.dimen.bookmarks_new_folder_message_padding_top),
+                message.getPaddingRight(), message.getPaddingBottom());
+        dialog.setPromptDelegate(new TextPromptWidget.TextPromptDelegate() {
+            @Override
+            public void confirm(String name) {
+                mScrollToNewFolderOnNextRefresh = true;
+                SessionStore.get().getBookmarkStore().addFolder(name);
+                dialog.post(dialog::releaseWidget);
+            }
+
+            @Override
+            public void dismiss() {
+                dialog.post(dialog::releaseWidget);
+            }
+        });
+        mActiveDialog = dialog;
+        dialog.show(UIWidget.REQUEST_FOCUS);
+    }
+
+    private boolean isDialogBusy() {
+        return mActiveDialog != null && mActiveDialog.isVisible();
+    }
 
     // BookmarksStore.BookmarksViewListener
 

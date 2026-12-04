@@ -106,10 +106,22 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_centerVertical="true"
-                        android:layout_toStartOf="@id/closeButton"
+                        android:layout_toStartOf="@id/newFolderButton"
                         android:layout_toEndOf="@id/title"
                         android:paddingStart="0dp"
                         android:paddingEnd="15dp" />
+
+                    <com.igalia.wolvic.ui.views.UIButton
+                        android:id="@+id/newFolderButton"
+                        style="?attr/headerBarButtonStyle"
+                        android:layout_centerVertical="true"
+                        android:layout_toStartOf="@id/closeButton"
+                        android:layout_marginEnd="15dp"
+                        android:contentDescription="@string/bookmarks_new_folder_tooltip"
+                        android:src="@drawable/ic_icon_new_folder"
+                        android:tint="@color/midnight"
+                        android:tooltipText="@string/bookmarks_new_folder_tooltip"
+                        android:visibility="gone" />
 
                     <com.igalia.wolvic.ui.views.UIButton
                         android:id="@+id/closeButton"

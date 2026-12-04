@@ -8,6 +8,7 @@ package com.igalia.wolvic.browser
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.igalia.wolvic.R
 import com.igalia.wolvic.VRBrowserApplication
@@ -35,6 +36,11 @@ class BookmarksStore constructor(val context: Context) {
                 BookmarkRoot.Toolbar.id,
                 BookmarkRoot.Menu.id
         )
+
+        @JvmStatic
+        fun isRoot(guid: String): Boolean {
+            return coreRoots.contains(guid)
+        }
 
         @JvmStatic
         fun allowDeletion(guid: String): Boolean {
@@ -163,6 +169,21 @@ class BookmarksStore constructor(val context: Context) {
     fun deleteBookmarkById(aId: String) = GlobalScope.future {
         storage.deleteNode(aId)
         notifyListeners()
+    }
+
+    @OptIn(ExperimentalUnsignedTypes::class)
+    fun addFolder(title: String): CompletableFuture<String?> = GlobalScope.future {
+        val name = title.trim()
+        var guid: String? = null
+        if (name.isNotEmpty()) {
+            try {
+                guid = storage.addFolder(BookmarkRoot.Mobile.id, name, 0u).getOrThrow()
+            } catch (e: Exception) {
+                Log.e(LOGTAG, "Failed to add folder: " + e.message)
+            }
+        }
+        notifyListeners()
+        guid
     }
 
     fun isBookmarked(aURL: String): CompletableFuture<Boolean> = GlobalScope.future {
