@@ -8,6 +8,7 @@ package com.igalia.wolvic.browser
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.igalia.wolvic.R
 import com.igalia.wolvic.VRBrowserApplication
@@ -15,6 +16,7 @@ import com.igalia.wolvic.utils.SystemUtils
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.future.future
 import mozilla.appservices.places.BookmarkRoot
+import mozilla.components.concept.storage.BookmarkInfo
 import mozilla.components.concept.storage.BookmarkNode
 import mozilla.components.concept.storage.BookmarkNodeType
 import mozilla.components.service.fxa.sync.SyncStatusObserver
@@ -22,6 +24,29 @@ import mozilla.components.support.base.log.logger.Logger
 import java.util.concurrent.CompletableFuture
 
 const val DESKTOP_ROOT = "fake_desktop_root"
+
+/** A folder that bookmarks can be moved into, with its depth for indented display. */
+data class FolderTarget(val guid: String, val title: String, val level: Int)
+
+/**
+ * Flattens the folders of a bookmarks tree depth-first. Bookmarks, separators and the Places
+ * root itself are skipped.
+ */
+internal fun computeFolderTargets(root: BookmarkNode, titles: Map<String, String>): List<FolderTarget> {
+    val result = mutableListOf<FolderTarget>()
+
+    fun visit(node: BookmarkNode, level: Int) {
+        var childLevel = level
+        if (node.type == BookmarkNodeType.FOLDER && node.guid != BookmarkRoot.Root.id) {
+            result.add(FolderTarget(node.guid, titles[node.guid] ?: node.title ?: "", level))
+            childLevel = level + 1
+        }
+        node.children?.forEach { visit(it, childLevel) }
+    }
+
+    visit(root, 0)
+    return result
+}
 
 class BookmarksStore constructor(val context: Context) {
 
@@ -39,6 +64,12 @@ class BookmarksStore constructor(val context: Context) {
         @JvmStatic
         fun allowDeletion(guid: String): Boolean {
             return coreRoots.contains(guid)
+        }
+
+        /** Whether the user may edit this node (the root folders may not). */
+        @JvmStatic
+        fun isEditable(guid: String): Boolean {
+            return !coreRoots.contains(guid) && guid != BookmarkRoot.Root.id
         }
 
         /**
@@ -163,6 +194,37 @@ class BookmarksStore constructor(val context: Context) {
     fun deleteBookmarkById(aId: String) = GlobalScope.future {
         storage.deleteNode(aId)
         notifyListeners()
+    }
+
+    /**
+     * Updates a bookmark. A null title, url or parentGuid is left unchanged; the others are
+     * trimmed and must not be blank. Resolves to false if nothing was valid or the update failed.
+     */
+    fun updateBookmark(guid: String, title: String?, url: String?, parentGuid: String?): CompletableFuture<Boolean> = GlobalScope.future {
+        val newTitle = title?.trim()
+        val newUrl = url?.trim()
+        var ok = false
+        if (isEditable(guid) &&
+                newTitle?.isEmpty() != true &&
+                newUrl?.isEmpty() != true &&
+                (parentGuid == null || (parentGuid != DESKTOP_ROOT && parentGuid != BookmarkRoot.Root.id))) {
+            try {
+                // Null fields mean "leave unchanged" in Places' updateBookmark. A null position
+                // keeps the bookmark where it is, or appends it when the parent changes.
+                storage.updateNode(guid, BookmarkInfo(parentGuid, null, newTitle, newUrl)).getOrThrow()
+                ok = true
+            } catch (e: Exception) {
+                Log.e(LOGTAG, "Failed to update bookmark: " + e.message)
+            }
+        }
+        notifyListeners()
+        ok
+    }
+
+    /** All the folders a bookmark can be moved into, depth-first with their depth. */
+    fun getFolderTargets(): CompletableFuture<List<FolderTarget>> = GlobalScope.future {
+        val root = storage.getTree(BookmarkRoot.Root.id, true).getOrThrow()
+        if (root == null) emptyList() else computeFolderTargets(root, titles)
     }
 
     fun isBookmarked(aURL: String): CompletableFuture<Boolean> = GlobalScope.future {

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <RelativeLayout
+        android:layout_width="@dimen/prompt_dialog_width"
+        android:layout_height="@dimen/edit_bookmark_dialog_height"
+        android:background="@drawable/dialog_background"
+        android:paddingStart="@dimen/prompt_dialog_padding_sides"
+        android:paddingTop="@dimen/prompt_dialog_padding_top"
+        android:paddingEnd="@dimen/prompt_dialog_padding_sides"
+        android:paddingBottom="@dimen/prompt_dialog_padding_bottom"
+        android:clipToPadding="false">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="16dp"
+            android:ellipsize="end"
+            android:gravity="center_horizontal"
+            android:maxLines="1"
+            android:text="@string/bookmarks_edit_title"
+            android:textColor="@color/fog"
+            android:textSize="@dimen/text_bigger_size"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/title"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/bookmarkEditLabel"
+                android:text="@string/bookmarks_edit_title_label" />
+
+            <com.igalia.wolvic.ui.views.settings.SettingsEditText
+                android:id="@+id/titleInput"
+                style="@style/settingsEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionNext"
+                android:inputType="text"
+                android:maxLines="1"
+                app:highlightedTextColor="@color/fog" />
+
+            <TextView
+                style="@style/bookmarkEditLabel"
+                android:text="@string/bookmarks_edit_url_label" />
+
+            <com.igalia.wolvic.ui.views.settings.SettingsEditText
+                android:id="@+id/urlInput"
+                style="@style/settingsEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionDone"
+                android:inputType="textUri|textNoSuggestions"
+                android:maxLines="1"
+                app:highlightedTextColor="@color/fog" />
+
+            <TextView
+                style="@style/bookmarkEditLabel"
+                android:text="@string/bookmarks_edit_folder_label" />
+
+            <TextView
+                android:id="@+id/folderButton"
+                style="@style/settingsEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:drawableEnd="@drawable/ic_icon_folder_dropdown"
+                android:ellipsize="end"
+                android:textColor="@color/void_color"
+                android:focusableInTouchMode="false"
+                android:maxLines="1" />
+        </LinearLayout>
+
+        <RelativeLayout
+            android:id="@+id/buttonsLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:gravity="center">
+
+            <Button
+                android:id="@+id/cancelButton"
+                android:layout_width="156dp"
+                android:layout_height="36dp"
+                android:layout_alignParentStart="true"
+                android:background="@drawable/dialog_regular_button_background"
+                android:fontFamily="sans-serif"
+                android:scaleType="fitCenter"
+                android:text="@string/bookmarks_dialog_cancel"
+                android:textColor="@drawable/dialog_button_text_color"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/saveButton"
+                android:layout_width="156dp"
+                android:layout_height="36dp"
+                android:layout_alignParentEnd="true"
+                android:background="@drawable/dialog_highlighted_button_background"
+                android:fontFamily="sans-serif"
+                android:scaleType="fitCenter"
+                android:text="@string/bookmarks_dialog_save"
+                android:textColor="@drawable/dialog_button_text_color"
+                android:textStyle="bold" />
+        </RelativeLayout>
+    </RelativeLayout>
+</layout>
