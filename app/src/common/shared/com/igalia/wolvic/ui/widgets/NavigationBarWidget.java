@@ -466,6 +466,12 @@ public class NavigationBarWidget extends UIWidget implements WSession.Navigation
         setOnTouchListener((v, event) -> {
             closeFloatingMenus();
             v.performClick();
+            // This widget keeps receiving events in fullscreen even while the toolbar is hidden,
+            // and the native hit test ignores transparency. Clicks on its empty area never reach
+            // the root widget (because it isn't its parent), so toggle the toolbar here.
+            if (event.getAction() == MotionEvent.ACTION_UP && mAttachedWindow != null && mAttachedWindow.isFullScreen()) {
+                onWorldClick();
+            }
             return true;
         });
     }
