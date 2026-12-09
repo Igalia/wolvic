@@ -325,16 +325,19 @@ public class UIButton extends AppCompatImageButton implements CustomUIButton {
 
             mTooltipView.getPlacement().parentHandle = parent.getHandle();
             mTooltipView.setDensityScale(mTooltipDensity);
+            // Anchor the tooltip to the top-left corner of the parent widget and then move it to the
+            // target view. The parent may be much larger than the button (e.g. the whole window for
+            // the Library), so using the parent's edges directly would place the tooltip far away.
+            mTooltipView.getPlacement().parentAnchorY = 1.0f;
+            mTooltipView.getPlacement().translationX = (offsetViewBounds.left + UIButton.this.getWidth() / 2.0f) * ratio;
             // At the moment we only support showing tooltips on top or bottom of the target view
             if (mTooltipPosition == ViewUtils.TooltipPosition.BOTTOM) {
                 mTooltipView.getPlacement().anchorY = 1.0f;
-                mTooltipView.getPlacement().parentAnchorY = 0.0f;
-                mTooltipView.getPlacement().translationX = (offsetViewBounds.left + UIButton.this.getWidth() / 2.0f) * ratio;
+                mTooltipView.getPlacement().translationY = -offsetViewBounds.bottom * ratio;
 
             } else {
                 mTooltipView.getPlacement().anchorY = 0.0f;
-                mTooltipView.getPlacement().parentAnchorY = 1.0f;
-                mTooltipView.getPlacement().translationX = (offsetViewBounds.left + UIButton.this.getHeight() / 2.0f) * ratio;
+                mTooltipView.getPlacement().translationY = -offsetViewBounds.top * ratio;
             }
 
             mTooltipView.show(UIWidget.CLEAR_FOCUS);
