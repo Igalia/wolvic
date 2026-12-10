@@ -1880,4 +1880,8 @@ the Select` button. When clicked it closes all the previously selected tabs -->
     <string name="autofill_dialog_use_login_list_content_description">Lista över sparade inloggningsuppgifter att välja mellan</string>
     <string name="new_tab_top_sites_list_content_description">Lista över de mest besökta webbplatserna</string>
     <string name="new_tab_experiences_list_content_description">Lista över utvalda upplevelser</string>
+    <string name="download_addon_install_success">Tillägg installerat</string>
+    <string name="download_addon_install_success_body">%1$s installerades framgångsrikt.</string>
+    <string name="download_addon_install_failed">Installation av tillägg misslyckades</string>
+    <string name="download_addon_install_failed_body">%1$s kunde inte installeras. Filen kan vara ogiltig eller skadad.</string>
 </resources>
