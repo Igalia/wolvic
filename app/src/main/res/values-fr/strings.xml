@@ -1879,4 +1879,8 @@ the Select` button. When clicked it closes all the previously selected tabs -->
     <string name="autofill_dialog_use_login_list_content_description">Liste des identifiants enregistrés</string>
     <string name="new_tab_top_sites_list_content_description">Liste des sites les plus visités</string>
     <string name="new_tab_experiences_list_content_description">Liste des expériences à la une</string>
+    <string name="download_addon_install_success">Module complémentaire installé</string>
+    <string name="download_addon_install_success_body">%1$s a été installé avec succès.</string>
+    <string name="download_addon_install_failed">Échec de l\'installation du module complémentaire</string>
+    <string name="download_addon_install_failed_body">%1$s n\'a pas pu être installé. Le fichier est peut-être invalide ou corrompu.</string>
 </resources>
