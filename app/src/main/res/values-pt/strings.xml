@@ -848,4 +848,8 @@
     <string name="autofill_dialog_use_login_list_content_description">Lista de logins guardados</string>
     <string name="new_tab_top_sites_list_content_description">Lista dos sites mais visitados</string>
     <string name="new_tab_experiences_list_content_description">Lista de experiências em destaque</string>
+    <string name="download_addon_install_success">Complemento instalado</string>
+    <string name="download_addon_install_success_body">%1$s instalado com sucesso.</string>
+    <string name="download_addon_install_failed">Falha na instalação do complemento</string>
+    <string name="download_addon_install_failed_body">Não foi possível instalar %1$s. O ficheiro pode ser inválido ou estar corrompido.</string>
 </resources>
