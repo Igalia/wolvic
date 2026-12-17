@@ -1876,4 +1876,8 @@ the Select` button. When clicked it closes all the previously selected tabs -->
     <string name="autofill_dialog_use_login_list_content_description">Lista de inicios de sesión guardados</string>
     <string name="new_tab_top_sites_list_content_description">Lista de sitios más visitados</string>
     <string name="new_tab_experiences_list_content_description">Lista de experiencias destacadas</string>
+    <string name="download_addon_install_success">Complemento instalado</string>
+    <string name="download_addon_install_success_body">%1$s se ha instalado correctamente.</string>
+    <string name="download_addon_install_failed">Error al instalar el complemento</string>
+    <string name="download_addon_install_failed_body">No se ha podido instalar %1$s. Es posible que el archivo no sea válido o esté dañado.</string>
 </resources>
