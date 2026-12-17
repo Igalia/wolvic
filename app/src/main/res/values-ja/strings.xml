@@ -1609,7 +1609,7 @@ the Select` button. When clicked it closes all the previously selected tabs -->
     <string name="download_addon_install_cancel">キャンセル</string>
     <string name="download_addon_install_confirm_install">インストール</string>
     <string name="download_addon_install_blocked">ローカルアドオンのインストールはブロックされています</string>
-    <string name="download_addon_install_blocked_body">開発者オプションにローカルアドオンのインストールを許可する。</string>
+    <string name="download_addon_install_blocked_body">続行するには、開発者オプションでローカルアドオンのインストールを許可してください。</string>
     <string name="voice_service_vosk">Vosk (オフライン)</string>
     <string name="upload_button">アップロード</string>
     <string name="upload_list_empty">アップロードできるファイルがありません</string>
@@ -1883,4 +1883,8 @@ the Select` button. When clicked it closes all the previously selected tabs -->
     <string name="voice_download_model">音声モデルをダウンロードしています…</string>
     <string name="voice_download_progress">%1$s のモデルをダウンロードしています</string>
     <string name="video_mode_360_stereo_leftright">ステレオ 360 左から右</string>
+    <string name="download_addon_install_success">アドオンをインストールしました</string>
+    <string name="download_addon_install_success_body">%1$s のインストールが完了しました。</string>
+    <string name="download_addon_install_failed">アドオンのインストールに失敗しました</string>
+    <string name="download_addon_install_failed_body">%1$s をインストールできませんでした。ファイルが無効であるか、破損している可能性があります。</string>
 </resources>
