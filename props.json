@@ -9,18 +9,18 @@
         "payload": "https://igalia.github.io/wolvic-3D-environments/spring/spring.zip"
       },
       {
-        "value": "glasshouse",
-        "title": "Glasshouse Sunset by Jarod Guest, Greg Zaal (CC0)",
-        "thumbnail": "https://igalia.github.io/wolvic-3D-environments/glasshouse/glasshouse.png",
-        "payload": "https://igalia.github.io/wolvic-3D-environments/glasshouse/glasshouse.zip",
-        "source": "https://polyhaven.com/a/glasshouse_sunset"
-      },
-      {
         "value": "aarfontein",
         "title": "Aarfontein Dawn by Jarod Guest, Greg Zaal (CC0)",
         "thumbnail": "https://igalia.github.io/wolvic-3D-environments/aarfontein/aarfontein.png",
         "payload": "https://igalia.github.io/wolvic-3D-environments/aarfontein/aarfontein.zip",
         "source": "https://polyhaven.com/a/aarfontein_dawn"
+      },
+      {
+        "value": "glasshouse",
+        "title": "Glasshouse Sunset by Jarod Guest, Greg Zaal (CC0)",
+        "thumbnail": "https://igalia.github.io/wolvic-3D-environments/glasshouse/glasshouse.png",
+        "payload": "https://igalia.github.io/wolvic-3D-environments/glasshouse/glasshouse.zip",
+        "source": "https://polyhaven.com/a/glasshouse_sunset"
       },
       {
         "value": "animesky",
