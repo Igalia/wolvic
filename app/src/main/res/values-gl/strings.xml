@@ -727,14 +727,14 @@
     <string name="web_apps_saved_notification">Aplicación web engadida!</string>
     <string name="hamburger_menu_save_web_app">Gardar aplicación web…</string>
     <string name="download_addon_install_confirm_install">Instalar</string>
-    <string name="download_addon_install_blocked_body">Permitir a instalación de engadidos locais nas Opcións de Desenvolvedor para proceder.</string>
+    <string name="download_addon_install_blocked_body">Permitir a instalación de complementos locais nas Opcións de Desenvolvedor para proceder.</string>
     <string name="web_apps_dialog_cancel">Cancelar</string>
     <string name="addons_experimental_section_title">Experimental</string>
     <string name="web_apps_title">Aplicacións Web</string>
     <string name="download_addon_install_cancel">Cancelar</string>
     <string name="web_apps_description">Preme o botón Gardar aplicación Web... cando esteas nunha páxina para engadila ás túas aplicacións web.</string>
-    <string name="download_addon_install">Instalar engadido</string>
-    <string name="download_addon_install_blocked">A instalación do engadido local foi bloqueada</string>
+    <string name="download_addon_install">Instalar complemento</string>
+    <string name="download_addon_install_blocked">A instalación do complemento local foi bloqueada</string>
     <string name="upload_button">Enviar</string>
     <string name="upload_list_empty">Non hai arquivos dispoñibles para enviar</string>
     <string name="settings_language_portuguese">Portugués</string>
@@ -870,4 +870,8 @@
     <string name="autofill_dialog_use_login_list_content_description">Lista de inicios de sesión gardados para escoller un</string>
     <string name="new_tab_top_sites_list_content_description">Lista de páxinas web máis visitadas</string>
     <string name="new_tab_experiences_list_content_description">Lista de experiencias destacadas</string>
+    <string name="download_addon_install_success">Complemento instalado</string>
+    <string name="download_addon_install_success_body">%1$s instalouse correctamente.</string>
+    <string name="download_addon_install_failed">Erro ao instalar o complemento</string>
+    <string name="download_addon_install_failed_body">Non se puido instalar %1$s. Pode que o arquivo non sexa válido ou estea danado.</string>
 </resources>
