@@ -625,7 +625,14 @@ public class Session implements WContentBlocking.Delegate, WSession.NavigationDe
     }
 
     private void closeSession(@NonNull SessionState aState) {
-        if (aState.mSession == null || !aState.mSession.isOpen()) {
+        if (aState.mSession == null) {
+            return;
+        }
+        if (!aState.mSession.isOpen()) {
+            if (aState.mDisplay != null) {
+                aState.mDisplay.surfaceDestroyed();
+                aState.mDisplay = null;
+            }
             return;
         }
         cleanSessionListeners(aState.mSession);
