@@ -626,6 +626,9 @@ public class Session implements WContentBlocking.Delegate, WSession.NavigationDe
 
     private void closeSession(@NonNull SessionState aState) {
         if (aState.mSession == null || !aState.mSession.isOpen()) {
+            // The display belongs to the WSession being discarded. Do not keep it around, or it
+            // would be released later against the WSession created on restore().
+            aState.mDisplay = null;
             return;
         }
         cleanSessionListeners(aState.mSession);
